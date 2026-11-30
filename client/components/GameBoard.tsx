@@ -211,7 +211,10 @@ export default function GameBoard({ rows, cols, solution, clues, onSolve, onPlac
             </div>
 
             {/* board */}
-            <div className="relative select-none overflow-hidden rounded-2xl border border-separator bg-separator shadow-card">
+            <div
+                className="board relative select-none overflow-hidden rounded-2xl border border-separator bg-separator shadow-card"
+                style={{ "--rows": rows, "--cols": cols } as React.CSSProperties}
+            >
 
                 {/* grid */}
                 <div
@@ -229,7 +232,7 @@ export default function GameBoard({ rows, cols, solution, clues, onSolve, onPlac
                             <div
                                 key={`${r}-${c}`}
                                 data-cell={`${r},${c}`}
-                                className="board-cell w-14 h-14 cursor-pointer"
+                                className="board-cell cursor-pointer"
                                 onMouseDown={e => { e.preventDefault(); handleMouseDown(r, c); }}
                                 onMouseEnter={() => drag.move({ row: r, col: c })}
                                 onTouchStart={(e)=> {
@@ -265,7 +268,7 @@ export default function GameBoard({ rows, cols, solution, clues, onSolve, onPlac
                 >
                     {drag.preview && (
                         <div
-                            className="m-0.5 rounded-lg bg-fill ring-1 ring-inset ring-label/10"
+                            className="m-0.5 rounded-[max(4px,calc(var(--cell)*0.14))] bg-fill ring-1 ring-inset ring-label/10"
                             style={gridArea(drag.preview)}
                         />
                     )}
@@ -275,11 +278,15 @@ export default function GameBoard({ rows, cols, solution, clues, onSolve, onPlac
                             <div
                                 key={p.tile.id}
                                 className={`
-                                    m-0.5 rounded-lg animate-tile-in
-                                    transition-[box-shadow,opacity] duration-200
-                                    ${isSelected ? "ring-2 ring-inset ring-label" : ""}
+                                    relative m-0.5 rounded-[max(4px,calc(var(--cell)*0.14))] animate-tile-in
+                                    transition-[box-shadow,background-color,transform] duration-200 ease-apple
+                                    ${isSelected ? "tile-armed scale-[0.96]" : ""}
                                 `}
-                                style={{ ...gridArea(p.tile.bounds), backgroundColor: p.color }}
+                                style={{
+                                    ...gridArea(p.tile.bounds),
+                                    backgroundColor: p.color,
+                                    "--tile-color": p.color,
+                                } as React.CSSProperties}
                             />
                         );
                     })}
@@ -297,8 +304,8 @@ export default function GameBoard({ rows, cols, solution, clues, onSolve, onPlac
                             <span
                                 key={clue.tileId}
                                 className={`
-                                    flex items-center justify-center
-                                    text-[17px] font-semibold tabular-nums
+                                    board-clue flex items-center justify-center
+                                    font-semibold tabular-nums
                                     transition-colors duration-200
                                     ${cluePlaced ? "text-label-secondary" : "text-label"}
                                 `}

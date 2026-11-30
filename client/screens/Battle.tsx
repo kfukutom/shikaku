@@ -207,7 +207,7 @@ export default function Battle() {
             </div>
 
             {puzzle && (
-                <div className="flex flex-col lg:flex-row items-center lg:items-start gap-10">
+                <div className="flex flex-col lg:flex-row items-center lg:items-start gap-10 lg:[--board-reserve-x:55vw]">
 
                     {/* your board */}
                     <div className="flex flex-col items-center gap-3">

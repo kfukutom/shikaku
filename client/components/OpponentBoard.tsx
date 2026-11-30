@@ -51,7 +51,10 @@ export default function OpponentBoard({ rows, cols, clues, tiles }: OpponentBoar
             className="inline-flex select-none flex-col gap-2.5"
         >
             {/* Board frame */}
-            <div className="relative overflow-hidden rounded-2xl border border-separator bg-separator shadow-card">
+            <div
+                className="board [--cell-max:44px] relative overflow-hidden rounded-2xl border border-separator bg-separator shadow-card"
+                style={{ "--rows": rows, "--cols": cols } as React.CSSProperties}
+            >
                 <div className="grid gap-px" style={gridTemplate}>
                     {Array.from({ length: rows }, (_, r) =>
                         Array.from({ length: cols }, (_, c) => {
@@ -61,7 +64,7 @@ export default function OpponentBoard({ rows, cols, clues, tiles }: OpponentBoar
                             return (
                                 <div
                                     key={`${r}-${c}`}
-                                    className="flex h-9 w-9 items-center justify-center bg-surface sm:h-11 sm:w-11"
+                                    className="board-cell pointer-events-none flex items-center justify-center"
                                 >
                                     {clue && (
                                         <span
