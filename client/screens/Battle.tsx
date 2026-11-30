@@ -196,12 +196,12 @@ export default function Battle() {
 
             <div className="flex h-7 items-center justify-center">
                 {disconnected && !gameOver && (
-                    <p className="pill bg-red/12 text-red">Opponent disconnected</p>
+                    <p className="pill bg-red/12 text-red">Opponent disconnected!</p>
                 )}
 
                 {!gameOver && !disconnected && (
                     <p className="text-[13px] text-label-tertiary">
-                        Don't refresh — your progress will be lost.
+                        Don't refresh, your progress will be lost.
                     </p>
                 )}
             </div>
@@ -251,7 +251,7 @@ export default function Battle() {
             {gameOver && (
                 <div className="flex flex-col items-center gap-4 rounded-2xl bg-surface px-8 py-6 shadow-card ring-1 ring-separator animate-fade-up">
                     <p className="text-[22px] font-semibold tracking-[-0.02em]">
-                        {result === "you" ? "You won!" : "Opponent won, lock in bruh."}
+                        {result === "you" ? "You won!" : "Opponent won."}
                     </p>
                     <div className="flex gap-2">
                         <PrimaryBtn text="New Game" handleEvent={() => navigate("/duel")} />
