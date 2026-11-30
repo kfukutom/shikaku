@@ -22,7 +22,9 @@ import { CreateRoomSchema } from "./schemas.js";
 import { logMessage, assertNever } from "./helper/helper.js";
 
 // Configs:
-const PORT = Number(process.env.PORT) || 3001;
+const EXPLICIT_PORT = process.env.PORT ? Number(process.env.PORT) : null;
+const DEFAULT_PORT = 3001;
+const MAX_PORT_ATTEMPTS = 10;
 const ROOM_TTL_MS = 60 * 60 * 1000;
 const FINISHED_TTL_MS = 5 * 60 * 1000; // dead rooms shouldn't squat for the full hour
 const PRUNE_INTERVAL_MS = 5 * 60 * 1000; // every 5 minutes
@@ -139,6 +141,12 @@ const wss = new WebSocketServer({
         done(false, 403, "Origin not allowed");
     },
     maxPayload: 4 * 1024,
+});
+
+wss.on('error', (err: NodeJS.ErrnoException) => {
+    if (err.code !== 'EADDRINUSE') {
+        logMessage(`[Server] websocket server error: ${err.message}`, 'error');
+    }
 });
 
 wss.on('connection', (ws: WebSocket, req) => {
@@ -328,6 +336,26 @@ wss.on('connection', (ws: WebSocket, req) => {
  
 setInterval(() => sessions.pruneStale(), PRUNE_INTERVAL_MS);
  
-server.listen(PORT, '0.0.0.0', () => {
-    logMessage(`[Server]: Shikaku duel server listening on ${PORT}`, 'log');
-});
+function listen(port: number, attemptsLeft: number) {
+    server.once('error', (err: NodeJS.ErrnoException) => {
+        if (err.code !== 'EADDRINUSE') throw err;
+
+        // an explicit PORT is a contract — fail fast instead of silently moving
+        if (EXPLICIT_PORT !== null || attemptsLeft <= 0) {
+            logMessage(`[Server] port ${port} is already in use`, 'error');
+            process.exit(1);
+        }
+
+        logMessage(`[Server] port ${port} is in use, trying ${port + 1}...`, 'error');
+        listen(port + 1, attemptsLeft - 1);
+    });
+
+    server.listen(port, '0.0.0.0', () => {
+        logMessage(`[Server]: Shikaku duel server listening on ${port}`, 'log');
+        if (port !== DEFAULT_PORT) {
+            logMessage(`[Server] note: clients default to ${DEFAULT_PORT}; set VITE_SERVER_URL=http://localhost:${port} for the client`, 'error');
+        }
+    });
+}
+
+listen(EXPLICIT_PORT ?? DEFAULT_PORT, MAX_PORT_ATTEMPTS);
