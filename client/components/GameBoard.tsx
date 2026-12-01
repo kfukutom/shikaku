@@ -32,7 +32,8 @@ function posInBounds(r: number, c: number, b: Bounds): boolean {
  *
  * Click and drag to draw a rectangle. If it contains exactly one
  * clue and the area matches, the tile gets placed. Click an existing
- * tile to remove it. Undo pops the last tile, skip reveals the answer.
+ * tile to remove it. Undo pops the last tile, clear empties the board,
+ * skip reveals the answer.
  */
 export default function GameBoard({ rows, cols, solution, clues, onSolve, onPlace, onEvict, disabled = false }: GameBoardProps) {
     const { place, evict, reset, addObserver } = useBoard(rows, cols);
@@ -151,6 +152,16 @@ export default function GameBoard({ rows, cols, solution, clues, onSolve, onPlac
     function handleMouseUp() {
         const bounds = drag.end();
         if (bounds) tryPlace(bounds);
+    }
+
+    function handleClear(): void {
+        // observer relays each evict, so opponents stay in sync
+        placed.forEach(p => evict(p.tile.id));
+        setPlaced([]);
+        reset();
+        setSelectedTile(null);
+        drag.cancel();
+        setError(null);
     }
 
     function handleSkip() {
@@ -325,9 +336,14 @@ export default function GameBoard({ rows, cols, solution, clues, onSolve, onPlac
             {!disabled && (
                 <div className="h-9 flex items-center justify-center gap-2">
                     {placed.length > 0 && !skipping && !solved && (
-                        <button type="button" onClick={handleUndo} className="btn btn-tinted">
-                            Undo
-                        </button>
+                        <>
+                            <button type="button" onClick={handleUndo} className="btn btn-tinted">
+                                Undo
+                            </button>
+                            <button type="button" onClick={handleClear} className="btn btn-tinted">
+                                Clear
+                            </button>
+                        </>
                     )}
                     {!skipping && placed.length < solution.length && (
                         <button type="button" onClick={handleSkip} className="btn btn-tinted">
